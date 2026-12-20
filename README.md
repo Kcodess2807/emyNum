@@ -1,2 +1,2 @@
 # emyNum
-fafo'ing with the voice AI
+fafo'ing  deeply with the voice AI
