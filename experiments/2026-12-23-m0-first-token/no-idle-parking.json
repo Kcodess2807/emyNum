@@ -1,0 +1,812 @@
+{
+ "args": {
+  "url": "http://127.0.0.1:8080",
+  "tokens": "4000",
+  "trials": "7",
+  "seed": "7",
+  "out": "experiments/2026-12-23-m0-first-token/no-idle-parking.json"
+ },
+ "trials": [
+  {
+   "nothing cached": {
+    "ttft_ms": 2548.451438000029,
+    "total_ms": 2552.6190219999307,
+    "prompt_ms": 2538.411,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 2
+   },
+   "still on the GPU": {
+    "ttft_ms": 44.614407999915784,
+    "total_ms": 50.276796999924045,
+    "prompt_ms": 40.213,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 2
+   },
+   "after another call": {
+    "ttft_ms": 53.265785999997206,
+    "total_ms": 62.84598299998834,
+    "prompt_ms": 41.152,
+    "cached": 4025,
+    "computed": 25,
+    "slot": 2
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 53.75541500006875,
+    "prompt_ms": 21.732,
+    "cached": 4049,
+    "computed": 1,
+    "slot": 2
+   },
+   "after a warm-up": {
+    "ttft_ms": 46.993576999966535,
+    "total_ms": 52.33976800002438,
+    "prompt_ms": 36.881,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 2
+   },
+   "slot file: save": {
+    "total_ms": 615.8280909999121,
+    "engine": {
+     "id_slot": 2,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 606.723
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 7.648643000038646,
+    "engine": {
+     "id_slot": 2,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 270.7320739999659,
+    "engine": {
+     "id_slot": 2,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 262.142
+     }
+    }
+   }
+  },
+  {
+   "nothing cached": {
+    "ttft_ms": 2573.014188000002,
+    "total_ms": 2575.8882080000376,
+    "prompt_ms": 2569.019,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 0
+   },
+   "still on the GPU": {
+    "ttft_ms": 46.41905999994833,
+    "total_ms": 52.82582400002411,
+    "prompt_ms": 40.796,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 0
+   },
+   "after another call": {
+    "ttft_ms": 2934.250966000036,
+    "total_ms": 2937.3172260000047,
+    "prompt_ms": 2924.014,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 0
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 3073.04931200008,
+    "prompt_ms": 3055.678,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 0
+   },
+   "after a warm-up": {
+    "ttft_ms": 53.56782800004112,
+    "total_ms": 69.38098300008733,
+    "prompt_ms": 40.12,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 0
+   },
+   "slot file: save": {
+    "total_ms": 1841.8373810000048,
+    "engine": {
+     "id_slot": 0,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 1784.832
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 89.63108800003283,
+    "engine": {
+     "id_slot": 0,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 1101.383210999984,
+    "engine": {
+     "id_slot": 0,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 860.616
+     }
+    }
+   }
+  },
+  {
+   "nothing cached": {
+    "ttft_ms": 3521.7283399999815,
+    "total_ms": 3553.7474390000625,
+    "prompt_ms": 3308.967,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 1
+   },
+   "still on the GPU": {
+    "ttft_ms": 68.73414899996533,
+    "total_ms": 89.043272999902,
+    "prompt_ms": 39.535,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 1
+   },
+   "after another call": {
+    "ttft_ms": 3022.394932999987,
+    "total_ms": 3799.64751,
+    "prompt_ms": 3009.392,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 1
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 3208.6287730001004,
+    "prompt_ms": 3196.643,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 1
+   },
+   "after a warm-up": {
+    "ttft_ms": 50.025408999999854,
+    "total_ms": 53.911477999918134,
+    "prompt_ms": 44.303,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 1
+   },
+   "slot file: save": {
+    "total_ms": 618.1244310000693,
+    "engine": {
+     "id_slot": 1,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 609.702
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 9.473549999938768,
+    "engine": {
+     "id_slot": 1,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 352.66810799998893,
+    "engine": {
+     "id_slot": 1,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 335.419
+     }
+    }
+   }
+  },
+  {
+   "nothing cached": {
+    "ttft_ms": 3221.950490999916,
+    "total_ms": 3233.829619000062,
+    "prompt_ms": 3206.933,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 0
+   },
+   "still on the GPU": {
+    "ttft_ms": 49.62845800014293,
+    "total_ms": 59.771662000002834,
+    "prompt_ms": 39.533,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 0
+   },
+   "after another call": {
+    "ttft_ms": 3359.8881489999712,
+    "total_ms": 3362.364727000113,
+    "prompt_ms": 3348.903,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 0
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 3486.9664450000073,
+    "prompt_ms": 3463.76,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 0
+   },
+   "after a warm-up": {
+    "ttft_ms": 56.30227000006016,
+    "total_ms": 62.26315599997179,
+    "prompt_ms": 46.175,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 0
+   },
+   "slot file: save": {
+    "total_ms": 992.0375480000985,
+    "engine": {
+     "id_slot": 0,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 980.92
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 14.223625999875367,
+    "engine": {
+     "id_slot": 0,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 436.48853100012275,
+    "engine": {
+     "id_slot": 0,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 427.951
+     }
+    }
+   }
+  },
+  {
+   "nothing cached": {
+    "ttft_ms": 3438.580778999949,
+    "total_ms": 3441.73060099979,
+    "prompt_ms": 3425.444,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 1
+   },
+   "still on the GPU": {
+    "ttft_ms": 48.83911000001717,
+    "total_ms": 51.17214000006243,
+    "prompt_ms": 44.113,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 1
+   },
+   "after another call": {
+    "ttft_ms": 3833.45167199991,
+    "total_ms": 3839.4797239998297,
+    "prompt_ms": 3825.704,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 1
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 3865.596005999805,
+    "prompt_ms": 3847.4,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 1
+   },
+   "after a warm-up": {
+    "ttft_ms": 52.511565000031624,
+    "total_ms": 57.09126400006426,
+    "prompt_ms": 44.353,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 1
+   },
+   "slot file: save": {
+    "total_ms": 646.3633509999909,
+    "engine": {
+     "id_slot": 1,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 637.404
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 6.320941000012681,
+    "engine": {
+     "id_slot": 1,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 809.3747360001089,
+    "engine": {
+     "id_slot": 1,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 768.74
+     }
+    }
+   }
+  },
+  {
+   "nothing cached": {
+    "ttft_ms": 3790.7756489998974,
+    "total_ms": 3797.5160589999177,
+    "prompt_ms": 3772.499,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 0
+   },
+   "still on the GPU": {
+    "ttft_ms": 51.53807900001084,
+    "total_ms": 58.76830400006838,
+    "prompt_ms": 44.351,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 0
+   },
+   "after another call": {
+    "ttft_ms": 3612.224092999895,
+    "total_ms": 3614.729761000035,
+    "prompt_ms": 3607.819,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 0
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 3644.668324000122,
+    "prompt_ms": 3640.088,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 0
+   },
+   "after a warm-up": {
+    "ttft_ms": 55.568084000015006,
+    "total_ms": 56.71869100001459,
+    "prompt_ms": 52.823,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 0
+   },
+   "slot file: save": {
+    "total_ms": 306.9798899998659,
+    "engine": {
+     "id_slot": 0,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 304.409
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 2.7664379999805533,
+    "engine": {
+     "id_slot": 0,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 181.68856299985237,
+    "engine": {
+     "id_slot": 0,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 179.01
+     }
+    }
+   }
+  },
+  {
+   "nothing cached": {
+    "ttft_ms": 3709.3673599999875,
+    "total_ms": 3711.488453999891,
+    "prompt_ms": 3706.288,
+    "cached": 0,
+    "computed": 4000,
+    "slot": 1
+   },
+   "still on the GPU": {
+    "ttft_ms": 52.97405200008143,
+    "total_ms": 54.37152200011042,
+    "prompt_ms": 49.604,
+    "cached": 4000,
+    "computed": 25,
+    "slot": 1
+   },
+   "after another call": {
+    "ttft_ms": 3801.4883569999256,
+    "total_ms": 3807.467484999961,
+    "prompt_ms": 3797.208,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 1
+   },
+   "the warm-up itself": {
+    "ttft_ms": null,
+    "total_ms": 3763.7524540000413,
+    "prompt_ms": 3754.455,
+    "cached": 0,
+    "computed": 4050,
+    "slot": 1
+   },
+   "after a warm-up": {
+    "ttft_ms": 58.309002999976656,
+    "total_ms": 61.11363999980313,
+    "prompt_ms": 46.889,
+    "cached": 4050,
+    "computed": 25,
+    "slot": 1
+   },
+   "slot file: save": {
+    "total_ms": 482.39389500008656,
+    "engine": {
+     "id_slot": 1,
+     "filename": "probe.bin",
+     "n_saved": 4075,
+     "n_written": 467419524,
+     "timings": {
+      "save_ms": 475.486
+     }
+    }
+   },
+   "slot file: erase": {
+    "total_ms": 9.370756999942387,
+    "engine": {
+     "id_slot": 1,
+     "n_erased": 4075
+    }
+   },
+   "slot file: restore": {
+    "total_ms": 269.6951209998133,
+    "engine": {
+     "id_slot": 1,
+     "filename": "probe.bin",
+     "n_restored": 4075,
+     "n_read": 467419524,
+     "timings": {
+      "restore_ms": 261.481
+     }
+    }
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": 0,
+   "n_ctx": 12288,
+   "speculative": false,
+   "is_processing": false,
+   "id_task": 159,
+   "n_prompt_tokens": 0,
+   "n_prompt_tokens_processed": 0,
+   "n_prompt_tokens_cache": 0,
+   "params": {
+    "seed": 4294967295,
+    "temperature": 0.0,
+    "dynatemp_range": 0.0,
+    "dynatemp_exponent": 1.0,
+    "top_k": 40,
+    "top_p": 0.949999988079071,
+    "min_p": 0.05000000074505806,
+    "top_n_sigma": -1.0,
+    "xtc_probability": 0.0,
+    "xtc_threshold": 0.10000000149011612,
+    "typical_p": 1.0,
+    "repeat_last_n": 64,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "dry_multiplier": 0.0,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 64,
+    "mirostat": 0,
+    "mirostat_tau": 5.0,
+    "mirostat_eta": 0.10000000149011612,
+    "adaptive_target": -1.0,
+    "adaptive_decay": 0.8999999761581421,
+    "max_tokens": 1,
+    "n_predict": 1,
+    "n_keep": 0,
+    "n_discard": 0,
+    "ignore_eos": true,
+    "stream": true,
+    "n_probs": 0,
+    "min_keep": 0,
+    "chat_format": "Content-only",
+    "reasoning_format": "deepseek",
+    "reasoning_in_content": false,
+    "generation_prompt": "",
+    "samplers": [
+     "penalties",
+     "dry",
+     "top_n_sigma",
+     "top_k",
+     "typ_p",
+     "top_p",
+     "min_p",
+     "xtc",
+     "temperature"
+    ],
+    "speculative.types": "none",
+    "timings_per_token": false,
+    "post_sampling_probs": false,
+    "backend_sampling": false,
+    "lora": []
+   },
+   "next_token": [
+    {
+     "has_next_token": false,
+     "has_new_line": false,
+     "n_remain": -1,
+     "n_decoded": 0
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "n_ctx": 12288,
+   "speculative": false,
+   "is_processing": false,
+   "id_task": 165,
+   "n_prompt_tokens": 4075,
+   "n_prompt_tokens_processed": 0,
+   "n_prompt_tokens_cache": 0,
+   "params": {
+    "seed": 4294967295,
+    "temperature": 0.0,
+    "dynatemp_range": 0.0,
+    "dynatemp_exponent": 1.0,
+    "top_k": 40,
+    "top_p": 0.949999988079071,
+    "min_p": 0.05000000074505806,
+    "top_n_sigma": -1.0,
+    "xtc_probability": 0.0,
+    "xtc_threshold": 0.10000000149011612,
+    "typical_p": 1.0,
+    "repeat_last_n": 64,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "dry_multiplier": 0.0,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 64,
+    "mirostat": 0,
+    "mirostat_tau": 5.0,
+    "mirostat_eta": 0.10000000149011612,
+    "adaptive_target": -1.0,
+    "adaptive_decay": 0.8999999761581421,
+    "max_tokens": 1,
+    "n_predict": 1,
+    "n_keep": 0,
+    "n_discard": 0,
+    "ignore_eos": true,
+    "stream": true,
+    "n_probs": 0,
+    "min_keep": 0,
+    "chat_format": "Content-only",
+    "reasoning_format": "deepseek",
+    "reasoning_in_content": false,
+    "generation_prompt": "",
+    "samplers": [
+     "penalties",
+     "dry",
+     "top_n_sigma",
+     "top_k",
+     "typ_p",
+     "top_p",
+     "min_p",
+     "xtc",
+     "temperature"
+    ],
+    "speculative.types": "none",
+    "timings_per_token": false,
+    "post_sampling_probs": false,
+    "backend_sampling": false,
+    "lora": []
+   },
+   "next_token": [
+    {
+     "has_next_token": false,
+     "has_new_line": false,
+     "n_remain": -1,
+     "n_decoded": 0
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "n_ctx": 12288,
+   "speculative": false,
+   "is_processing": false,
+   "id_task": 33,
+   "n_prompt_tokens": 4075,
+   "n_prompt_tokens_processed": 0,
+   "n_prompt_tokens_cache": 0,
+   "params": {
+    "seed": 4294967295,
+    "temperature": 0.0,
+    "dynatemp_range": 0.0,
+    "dynatemp_exponent": 1.0,
+    "top_k": 40,
+    "top_p": 0.949999988079071,
+    "min_p": 0.05000000074505806,
+    "top_n_sigma": -1.0,
+    "xtc_probability": 0.0,
+    "xtc_threshold": 0.10000000149011612,
+    "typical_p": 1.0,
+    "repeat_last_n": 64,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "dry_multiplier": 0.0,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 64,
+    "mirostat": 0,
+    "mirostat_tau": 5.0,
+    "mirostat_eta": 0.10000000149011612,
+    "adaptive_target": -1.0,
+    "adaptive_decay": 0.8999999761581421,
+    "max_tokens": 1,
+    "n_predict": 1,
+    "n_keep": 0,
+    "n_discard": 0,
+    "ignore_eos": true,
+    "stream": true,
+    "n_probs": 0,
+    "min_keep": 0,
+    "chat_format": "Content-only",
+    "reasoning_format": "deepseek",
+    "reasoning_in_content": false,
+    "generation_prompt": "",
+    "samplers": [
+     "penalties",
+     "dry",
+     "top_n_sigma",
+     "top_k",
+     "typ_p",
+     "top_p",
+     "min_p",
+     "xtc",
+     "temperature"
+    ],
+    "speculative.types": "none",
+    "timings_per_token": false,
+    "post_sampling_probs": false,
+    "backend_sampling": false,
+    "lora": []
+   },
+   "next_token": [
+    {
+     "has_next_token": false,
+     "has_new_line": false,
+     "n_remain": -1,
+     "n_decoded": 0
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "n_ctx": 12288,
+   "speculative": false,
+   "is_processing": false,
+   "id_task": 29,
+   "n_prompt_tokens": 4025,
+   "n_prompt_tokens_processed": 0,
+   "n_prompt_tokens_cache": 0,
+   "params": {
+    "seed": 4294967295,
+    "temperature": 0.0,
+    "dynatemp_range": 0.0,
+    "dynatemp_exponent": 1.0,
+    "top_k": 40,
+    "top_p": 0.949999988079071,
+    "min_p": 0.05000000074505806,
+    "top_n_sigma": -1.0,
+    "xtc_probability": 0.0,
+    "xtc_threshold": 0.10000000149011612,
+    "typical_p": 1.0,
+    "repeat_last_n": 64,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "dry_multiplier": 0.0,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 64,
+    "mirostat": 0,
+    "mirostat_tau": 5.0,
+    "mirostat_eta": 0.10000000149011612,
+    "adaptive_target": -1.0,
+    "adaptive_decay": 0.8999999761581421,
+    "max_tokens": 1,
+    "n_predict": 1,
+    "n_keep": 0,
+    "n_discard": 0,
+    "ignore_eos": true,
+    "stream": true,
+    "n_probs": 0,
+    "min_keep": 0,
+    "chat_format": "Content-only",
+    "reasoning_format": "deepseek",
+    "reasoning_in_content": false,
+    "generation_prompt": "",
+    "samplers": [
+     "penalties",
+     "dry",
+     "top_n_sigma",
+     "top_k",
+     "typ_p",
+     "top_p",
+     "min_p",
+     "xtc",
+     "temperature"
+    ],
+    "speculative.types": "none",
+    "timings_per_token": false,
+    "post_sampling_probs": false,
+    "backend_sampling": false,
+    "lora": []
+   },
+   "next_token": [
+    {
+     "has_next_token": false,
+     "has_new_line": false,
+     "n_remain": -1,
+     "n_decoded": 0
+    }
+   ]
+  }
+ ]
+}
