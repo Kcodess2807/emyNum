@@ -6,12 +6,12 @@
 <title>emyNum: inference that listens</title>
 <meta name="description" content="When AI answers a business’s phone, callers often wait in silence before each reply. emyNum is open research into shortening that wait, by using the call itself to manage the LLM’s KV cache on the GPU.">
 <meta name="theme-color" content="#040807">
-<link rel="canonical" href="https://kcodess2807.github.io/emyNum/">
+<link rel="canonical" href="https://emynum.arushk.tech/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://kcodess2807.github.io/emyNum/">
+<meta property="og:url" content="https://emynum.arushk.tech/">
 <meta property="og:title" content="emyNum: inference that listens">
 <meta property="og:description" content="When AI answers a business’s phone, callers often wait in silence before each reply. emyNum is open research into shortening that wait, by using the call itself to manage the LLM’s KV cache on the GPU.">
-<meta property="og:image" content="https://kcodess2807.github.io/emyNum/og.png">
+<meta property="og:image" content="https://emynum.arushk.tech/og.png">
 <meta property="og:image:alt" content="The words Inference that listens above a glowing landscape at sunrise, where every ridge is a phone call">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -8 48 48'%3E%3Crect x='-4' y='-8' width='48' height='48' rx='11' fill='%236df0a6'/%3E%3Cg transform='translate(5 0) skewX(-18)'%3E%3Cpath d='M4 11h6v10H4zM13 3h6v26h-6zM22 8h6v16h-6zM31 13h6v6h-6z'/%3E%3C/g%3E%3C/svg%3E">
@@ -235,7 +235,7 @@ article { z-index: 2; color: #fff; }
 <header class="top">
   <a class="logo" href="./" translate="no"><svg viewBox="0 0 40 32" fill="currentColor" aria-hidden="true"><g transform="translate(5 0) skewX(-18)"><path d="M4 11h6v10H4zM13 3h6v26h-6zM22 8h6v16h-6zM31 13h6v6h-6z"/></g></svg>emyNum</a>
   <nav id="menu" popover aria-label="Main"><a href="#problem">The idea</a><a href="#size">The evidence</a><a href="#try">Try it</a><a href="#bets">Open questions</a><a href="#plan">Roadmap</a></nav>
-  <div class="ends"><button type="button" id="menuBtn" popovertarget="menu"><span class="sr">Menu, </span><span id="hereNow">Contents</span></button><a class="hub" href="https://github.com/Kcodess2807/emyNum"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></div>
+  <div class="ends"><button type="button" id="menuBtn" popovertarget="menu"><span class="sr">Menu, </span><span id="hereNow">Contents</span></button><!-- Repo is private: bring this back when it is public. <a class="hub" href="https://github.com/Kcodess2807/emyNum"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a> --></div>
   <svg class="edge" id="edge" aria-hidden="true"><defs><linearGradient id="voice" gradientUnits="userSpaceOnUse" x1="-1" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".3" stop-color="var(--hot)"/><stop offset=".7" stop-color="var(--hot)"/><stop offset="1" stop-color="#fff" stop-opacity=".24"/></linearGradient></defs><path fill="none" stroke="url(#voice)" stroke-width="1.5" stroke-linejoin="round"/></svg>
 </header>
 <main id="main" tabindex="-1">
@@ -372,8 +372,8 @@ article { z-index: 2; color: #fff; }
 <footer class="links" id="end">
   <div class="close" id="close">
     <h2>Next, we build it</h2>
-    <p>The plan is public. Every result will be too, including the ones that prove us wrong.</p>
-    <div class="actions"><a class="btn" href="https://github.com/Kcodess2807/emyNum/blob/980699f/README.md">Read the research plan</a><a class="btn quiet" href="https://github.com/Kcodess2807/emyNum">View the code on GitHub</a></div>
+    <p>Every result will be public, including the ones that prove us wrong.</p>
+    <div class="actions"><a class="btn" href="#try">Try the simulation</a><a class="btn quiet" href="#main">Back to the start</a><!-- When the repo is public: Read the research plan (README.md), View the code on GitHub --></div>
   </div>
 </footer>
 
@@ -457,7 +457,7 @@ article { z-index: 2; color: #fff; }
     if (!edge.live) return; const jump = calm || !dt; let rest = true;
     ['x', 'w', 'h'].forEach((k, i) => { if (jump) { edge[k] = edge.to[i]; edge.v[i] = 0; } else [edge[k], edge.v[i]] = spring(edge[k], edge.v[i], edge.to[i], dt, 11); if (Math.abs(edge[k] - edge.to[i]) + Math.abs(edge.v[i]) > .1) rest = false; });
     const { x, w, h } = edge, y = 15.25; $('edge').lastElementChild.setAttribute('d', `M0 ${y}` + PEAK.map(([a, b]) => `L${(x + a * w).toFixed(1)} ${(y - b * h).toFixed(1)}`).join('') + `H${view.clientWidth}`);
-    $('voice').setAttribute('gradientTransform', `translate(${x.toFixed(1)}) scale(${(w * 1.15).toFixed(1)} 1)`); edge.live = !rest;
+    $('voice').setAttribute('gradientTransform', `translate(${x.toFixed(1)}) scale(${Math.max(.1, w * 1.15 * Math.min(1, h / 11)).toFixed(1)} 1)`); edge.live = !rest;
   }
   function captions(dt = 0) {
     const t = fade(p, .12, .38), focus = document.activeElement; $('title').style.opacity = t; $('title').querySelector('.actions').style.visibility = t ? '' : 'hidden'; $('title').style.pointerEvents = t ? '' : 'none';
