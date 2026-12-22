@@ -248,7 +248,7 @@ void main() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.0671
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, ROWS, SIM.steps, 0, gl.RED, gl.UNSIGNED_BYTE, SIM.past);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     // after the film the same engine keeps running; its last 40 seconds are kept in a ring
-    const RING = 4096, ring = gl.createTexture(), line = new Uint8Array(ROWS), engine = makeEngine(SIM.b - STEP, SIM.b + 1), live = { t: SIM.from, policy: 1, shown: ROWS, built: 1 / 6, bet: 0, age: 0, keep: 0, split: 0, pair: 0, shelf: 0, tie: 1, fact: 0, act: -1 }; let tick = 0;
+    const RING = 4096, ring = gl.createTexture(), line = new Uint8Array(ROWS), engine = makeEngine(SIM.b - STEP, SIM.b + 1), live = { t: SIM.from, policy: 1, shown: ROWS, built: 2 / 6, bet: 0, age: 0, keep: 0, split: 0, pair: 0, shelf: 0, tie: 1, fact: 0, act: -1 }; let tick = 0;
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ring); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, ROWS, RING, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(ROWS * RING));
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     const run = until => {
@@ -260,7 +260,7 @@ void main() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.0671
     gl.activeTexture(gl.TEXTURE0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindVertexArray(gl.createVertexArray());
-    let w = 1, h = 1, px = 1, cols = 640, flow = START, clock = 0, mode = 1, built = 1 / 6, wish = ROWS, last = null, now = null, place = [0, 0, 0, 1], look = LOOKS.ember, want = look;
+    let w = 1, h = 1, px = 1, cols = 640, flow = START, clock = 0, mode = 1, built = 2 / 6, wish = ROWS, last = null, now = null, place = [0, 0, 0, 1], look = LOOKS.ember, want = look;
     // what is in each block at time t
     const slots = new Float32Array(164), fall = new Float32Array(160), attempt = new Float32Array(4);
     /* The five bets. Each one sets up the wall to show what it claims: 0 room for all, 1 a shelf of slower memory, 2 a changed prompt, 3 calls that need twice the space, 4 two servers. */

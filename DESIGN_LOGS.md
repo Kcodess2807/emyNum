@@ -6,6 +6,71 @@ Each entry: what happened, the evidence, and what we do about it. Old entries ar
 
 ---
 
+## 2026-12-23: Milestone 1, twenty simulated callers
+
+**Built:** the call generator (`sim/workload.py`), the callers (`sim/callers.py`), the harness (`harness/prompt.py`, `audit.py`, `session.py`), the runner and summary (`bench/run.py`, `report.py`), and `deploy/experiment.sh`, which gives every run a fresh engine. 17 unit tests, no GPU needed.
+
+### Is it done?
+
+| Promise | Result |
+|---|---|
+| 20 calls run and every request has a trace line | Yes. Requests nobody answered in time are in the trace too |
+| Scripts include interruptions, slow tools and a language switch | Yes: 15 interruptions, 35 tool calls, 3 callers who switch to Hindi |
+| The audit catches a changed prompt | Yes, on the real engine with a clock at the top of the prompt: it named the token, `09:00` became `09:01`. The rewritten-instructions mistake is only tested on the pretend engine |
+| No false alarms | 0 in 331 requests across the four runs without a planted mistake |
+
+### The runs
+
+One run each, so these show what happens, not how often. **Not results to publish**, for the reason in finding 1.
+
+| Run | Hung up | Typical wait (p50) | Slow wait (p90) |
+|---|---|---|---|
+| 20 calls, about 6 at once, callers never give up (one call lost to a bug, below) | (not allowed) | 23,667 ms | 76,364 ms |
+| The same, callers leave after 10 s of silence | 9 of 20 | 2,757 ms | 9,870 ms |
+| 6 calls, about 2 at once | 2 of 6 | 608 ms | 8,924 ms |
+| **The same 6 calls, engine's idle parking off** | **0 of 6** | **258 ms** | **1,709 ms** |
+
+### Finding 1: on this laptop, copying to RAM is the biggest cost
+
+Two callers waited over 10 seconds while the GPU had room to spare. The engine copies idle calls to RAM before each request and serves nobody meanwhile. Windows had under 1 GB free and was holding 4.3 GB in compressed memory, so space had to be found for each copy.
+
+We predicted that without the copies the long waits would vanish. They did.
+
+**What it changes:** the copy cost we measured belongs partly to a laptop short of memory, not to the method. `experiment.sh` now records free memory and GPU temperature, waits for the GPU to cool, and warns when memory is short. **Milestone 2 needs other programs closed, with about 6 GB free.**
+
+### Finding 2: the engine keeps callers who hung up and forgets callers who are still there
+
+With parking off, the engine wiped call-05 in the middle of its call while two finished calls were still on the GPU. The live calls needed only 0.7 times the space.
+
+**What it changes:** `call_end`, the simplest signal of all, may be worth a lot. Milestone 3 should measure the gateway with *only* that signal before adding the clever part. If it gets most of the gain, we say so.
+
+### Finding 3: overload feeds itself
+
+With endlessly patient callers, waits climbed past 100 seconds. Slow replies make calls last longer, so more calls overlap (16 instead of about 6), which makes replies slower. The engine also began pausing requests, throwing away their cache and re-reading it.
+
+**What it changes:** callers now hang up after 10 seconds. A hang-up counts as a 10-second wait, so it can't disappear from the results. "How many callers hung up" becomes a headline measure.
+
+### Problems we hit
+
+| Problem | Cause | Fix |
+|---|---|---|
+| One call dropped with an empty `ReadError` | The engine closes idle connections after 5 seconds, and so did our client, so sometimes both at once | Our client now lets go after 2 seconds |
+| The GPU reached 95 °C and slowed down | A thin laptop under steady load | Wait for it to cool before each run; log temperature and clock every second |
+
+### Decisions
+
+| Decision | Why |
+|---|---|
+| New calls arrive on schedule, but *within* a call people wait for the answer before speaking | That is how phone calls work. `DESIGN.md` said every request is on a fixed schedule, which would have callers talking over a slow agent |
+| Waiting is counted from the moment the caller stops speaking | Nothing on our side can hide in the gap |
+| We keep the engine's own reply tokens | Converting text back to tokens could differ and break our own cache |
+| Replies have a fixed length | Every policy then does the same work |
+| An interruption takes effect once the reply is fully written | Writing (about 68 tokens a second for one caller) is far faster than speaking (about 3). Stopping the engine midway comes with the live call |
+
+**Assumptions to challenge,** all in `sim/workload.py`: silences of 0.3 to 2.5 s, 2.5 words a second, tools taking 0.6 to 6 s, 15% interruptions, 10 s of patience. We made these up; they are not from recordings.
+
+---
+
 ## 2026-12-23: Milestone 0, the engine is running
 
 **Built:** `deploy/get-engine.sh`, `deploy/start-engine.sh`, `deploy/in-wsl.sh`, `emynum/gateway/engine.py`, `emynum/bench/first_token.py`, three unit tests.

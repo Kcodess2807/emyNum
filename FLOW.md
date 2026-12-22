@@ -2,26 +2,31 @@
 
 How the pieces connect and what happens in what order. This describes **what exists in the code today**; parts still to come are marked *planned*. New to the topic? Read `STUDY.md` first.
 
-**Now:** milestone 0 done. Next: milestone 1, the simulated callers.
+**Now:** milestones 0 and 1 done. Next: milestone 2, the baseline.
 
 ## 1. The whole system
 
 ```
- microphone ── voice loop ──┐                                    planned (4)
-                            ├─► harness ──► gateway ──► llama-server ──► GPU
- fake callers ──────────────┘   planned (1)  planned (3)    WORKS
-                                                 ▲
- first_token.py ─► engine.py ────────────────────┘
-     WORKS           WORKS      (goes straight to llama-server for now)
+ microphone ── voice loop ──┐                                        planned (4)
+                            ├─► harness ─── gateway ──► llama-server ──► GPU
+ fake callers ──────────────┘    WORKS     planned (3)     WORKS
+    WORKS                          │
+                                   └─► turns.jsonl, events.jsonl ─► summary   WORKS
 ```
+
+Until the gateway exists, the harness talks straight to llama-server through `engine.py`.
 
 ## 2. Starting it
 
-Run these from the project folder in PowerShell.
+Run these from the project folder in PowerShell. Close other programs first: short memory spoils the timings.
+
+To change the engine's settings for a run, put them after `--`, for example `... --live 2 -- --no-cache-idle-slots`. The two "Terminal" rows are only for the milestone 0 measurement.
 
 | Step | Command | What happens |
 |---|---|---|
 | Once | `wsl -d Ubuntu -- bash deploy/get-engine.sh` | Downloads the engine and model (about 2.7 GB) into `~/emynum-engine` in WSL and checks their hashes |
+| **Run callers** | `wsl -d Ubuntu -- bash deploy/experiment.sh --name my-run --calls 6 --live 2` | Starts a fresh engine, plays the calls, prints a summary, stops the engine. Results go to `experiments/my-run/` |
+| Read a run again | `uv run python -m emynum.bench.report experiments/my-run` | Prints the summary |
 | Terminal 1 | `wsl -d Ubuntu -- bash deploy/start-engine.sh` | Starts the model. Ready when it prints `listening`. Ctrl+C stops it |
 | Terminal 2 | `wsl -d Ubuntu -- bash deploy/in-wsl.sh python -m emynum.bench.first_token` | Takes the milestone 0 measurement, about two minutes |
 | Any time | `uv run pytest` | Unit tests. No GPU needed |
@@ -89,7 +94,52 @@ request arrives
 
 The first trial is thrown away, because the GPU needs a moment to leave its power-saving speed.
 
-## 6. One turn in the finished system (*planned*)
+## 6. What a run with fake callers does
+
+```
+experiment.sh   wait for the GPU to cool ─► note free memory ─► start a fresh engine
+     └─► run.py
+           ├─ workload.py   invent the calls from a seed (same seed, same calls)
+           ├─ callers.py    play them all at once, in real time
+           └─ report.py     print the summary
+```
+
+One caller, one turn (`callers.py`):
+
+```
+wait until the agent's last reply has finished playing, plus a pause
+   (or cut in early: the words they never heard are removed from the prompt)
+     └─► "speech_start"
+           └─► speak (2.5 words a second)
+                 └─► stop speaking: THE WAIT STARTS HERE
+                       └─► harness asks the engine
+                             ├─ first token: THE WAIT ENDS
+                             ├─ 10 s and nothing: hang up
+                             └─ a tool was needed: "tool_start", wait for it, ask again
+                                   └─► "turn_end, this much audio left"
+```
+
+Inside "harness asks the engine" (`session.py`):
+
+1. Add the new words to the end of the prompt.
+2. **Audit:** is everything the engine already read still the same? If not, note the first token that differs.
+3. Send it and time the first token.
+4. Keep the engine's own reply tokens for next time.
+5. Write one line to `turns.jsonl`.
+
+### Reading the summary
+
+| Row | Meaning | Whose fault |
+|---|---|---|
+| first turn | A new caller, nothing to remember | Nobody |
+| remembered | The cache was there or came back from RAM. If this is slow, the time went on copying or queueing | The engine |
+| engine forgot it | The prompt was unchanged but had to be read again | The engine |
+| we changed the prompt | The audit found an early change | **Ours** |
+| hung up waiting | 10 s without a word | |
+
+*p50 reading* is the part the GPU spent reading. A long wait with little reading means the time went elsewhere.
+
+## 7. One turn in the finished system (*planned*)
 
 ```
 caller stops talking
@@ -114,7 +164,7 @@ caller STOPS talking  ─► the request arrives ─► the cache is already the
 
 A step-by-step example with four callers is in `DESIGN.md` §1.2.
 
-## 7. Which file does what
+## 8. Which file does what
 
 | File | Job |
 |---|---|
@@ -123,6 +173,14 @@ A step-by-step example with four callers is in `DESIGN.md` §1.2.
 | `deploy/start-engine.sh` | Starts the engine. Settings: `CTX`, `SLOTS`, `CACHE_RAM`, `PORT` |
 | `deploy/in-wsl.sh` | Runs our Python inside WSL |
 | `emynum/gateway/engine.py` | The only code that talks to llama-server |
+| `deploy/experiment.sh` | One run on a fresh engine, with the laptop's condition noted |
+| `emynum/sim/workload.py` | Invents the calls. **All assumptions about people are here** |
+| `emynum/sim/callers.py` | Plays one call |
+| `emynum/harness/prompt.py` | The prompt, as tokens, growing only at the end |
+| `emynum/harness/audit.py` | Finds the first changed token |
+| `emynum/harness/session.py` | One call's state, signals and trace lines |
+| `emynum/bench/run.py` | Plays a whole workload and saves it |
+| `emynum/bench/report.py` | The summary |
 | `emynum/bench/first_token.py` | The milestone 0 measurement |
-| `tests/test_engine.py` | Checks `engine.py` against made-up responses |
+| `tests/` | `test_engine.py` checks the client, `test_rig.py` runs all the calls against a pretend engine at 100 times the speed |
 | `experiments/` | Raw numbers of every run |

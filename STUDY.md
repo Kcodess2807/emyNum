@@ -113,7 +113,46 @@ With a signal:      she speaks ........ stops | answer 47 ms                    
 
 **What we can't claim yet.** These were two callers, one after the other. We don't know what happens with ten at once, or how much of the slowness is this laptop being short of memory. Milestone 2 answers that.
 
-## 6. How to measure honestly
+## 6. What we found in milestone 1
+
+Now 20 fake callers phone in, overlapping, each with their own notes and history. They pause, use tools, interrupt, and some switch to Hindi.
+
+**Why fake callers?** You can't phone your own laptop twenty times at once. And a script can be replayed exactly, so when we change one thing, only that thing is different.
+
+### Three reasons a reply is slow
+
+| Reason | What you see in the trace | Fix |
+|---|---|---|
+| **We changed the prompt** | The audit names the token | Fix our code |
+| **The engine forgot** | Prompt unchanged, but thousands of tokens read | Better memory decisions |
+| **Copying or queueing** | Everything remembered, little reading, long wait | Copy earlier, copy less, or serve fewer callers |
+
+From outside, all three are just silence. Telling them apart is what the rig is for.
+
+### The clock mistake
+
+We put the time at the top of the prompt on purpose. At the next turn, `09:00` became `09:01`, at token 11 of 3,230. Everything after it had to be read again, so turns took about 3.4 s (**measured**). One changed token cost over 3,000.
+
+### The engine doesn't know who hung up
+
+It wiped a caller in the middle of their call, and kept two who had already left (**measured**, idle parking off). To the engine, a finished call and a quiet one look the same. The phone side knows the difference. This is the project's idea in its simplest form.
+
+### The spiral
+
+At first our callers waited forever. Waits passed 100 seconds. Slow replies made calls longer, longer calls meant more at once, and more at once made replies slower. This is why real systems limit how much work they accept.
+
+### The laptop was part of the experiment
+
+Two callers waited over 10 seconds while the GPU was mostly free. The engine was copying idle calls to RAM, and Windows had almost no RAM left. We tested that guess by turning the copying off and playing **the same six calls**:
+
+| | Hung up | Typical wait |
+|---|---|---|
+| Copying on | 2 of 6 | 608 ms |
+| Copying off | 0 of 6 | 258 ms |
+
+Had we published the first number as "llama.cpp is slow", we'd have been wrong. Part of it was a laptop short of memory.
+
+## 7. How to measure honestly
 
 These habits matter more in an interview than any single number.
 
@@ -126,7 +165,7 @@ These habits matter more in an interview than any single number.
 - **Predict, then test.** We guessed that the missing time was copying, predicted it would vanish with parking off, and it did. That is stronger than guessing after the fact.
 - **Send requests on schedule** (*open loop*). If a fake caller waits for a slow server before speaking again, the test hides the slowness it should reveal.
 
-## 7. The voice side (milestone 4)
+## 8. The voice side (milestone 4)
 
 ```
 your voice ─► VAD ─► speech-to-text ─► LLM ─► text-to-speech ─► speaker
@@ -138,20 +177,24 @@ your voice ─► VAD ─► speech-to-text ─► LLM ─► text-to-speech ─
 - **Streaming** means each stage starts before the previous one has finished. The first sentence can be spoken while the second is being written.
 - **Barge-in** is interrupting the AI. It must go quiet, and the words she never heard must be removed from the history. That changes the prompt, so it costs some cache.
 
-## 8. Reading the code
+## 9. Reading the code
 
-Start with these two, in this order:
+Start with these, in this order:
 
 1. `emynum/bench/first_token.py`, function `trial`. It is the experiment, nearly line by line as in `FLOW.md` §5.
 2. `emynum/gateway/engine.py`, function `complete`. It sends the prompt, reads the answer as it streams in, and stops the clock at the first token.
+3. `emynum/sim/callers.py`, function `play`. One phone call from start to end.
+4. `emynum/harness/session.py`, function `ask`. The heart of the rig: add, audit, send, record.
+5. `emynum/harness/audit.py`. About ten lines, and a good thing to be able to explain.
 
 **Try it yourself.** Start the engine (`FLOW.md` §2), then:
 
 - Run with `--tokens 1000`, then `--tokens 2000`. Which rows grow, and which stay flat? Why?
 - Start the engine with `--no-cache-idle-slots` added and run again. Which row gets worse?
 - Watch `nvidia-smi` in another window while it runs.
+- Play some callers (`FLOW.md` §2), then again with `--fault clock` and a new name. Compare the two summaries.
 
-## 9. Test yourself
+## 10. Test yourself
 
 1. Why is reading 25 tokens enough when the cache is there?
 2. Why does changing the first line of a prompt cost more than changing the last?
@@ -160,6 +203,9 @@ Start with these two, in this order:
 5. The engine says 43 ms and the caller waited 762 ms. Who is wrong?
 6. When would an early fetch *not* help?
 7. Why do we also compare with an "oracle" that knows the future?
+8. A reply took 4 seconds, everything was remembered, and only 30 ms went on reading. Where did the time go?
+9. Why does a caller who hangs up count as a 10-second wait instead of being left out?
+10. Which signal would have saved the caller the engine wiped by mistake?
 
 <details>
 <summary>Answers</summary>
@@ -171,10 +217,13 @@ Start with these two, in this order:
 5. Neither. The engine counts only reading. The caller also waited for copies between the GPU and RAM.
 6. If she says something very short, like "yes", the copy may not finish in time. If her cache is still on the GPU there is nothing to fetch. And if someone busy holds the space, there's nowhere to put it.
 7. It shows the most that any policy could gain. If the oracle barely beats the default, building a clever policy is pointless.
+8. Copying caches to or from RAM, or waiting behind other callers.
+9. Leaving them out would make the worst systems look best: the slower it is, the more bad waits would vanish.
+10. `call_end`. Two finished calls were taking up space that could have been freed.
 
 </details>
 
-## 10. Words
+## 11. Words
 
 | Word | Meaning |
 |---|---|
@@ -191,3 +240,7 @@ Start with these two, in this order:
 | **Pressure** | Cache needed by live calls, divided by the space there is |
 | **Policy** | The rule that decides who stays on the GPU |
 | **Baseline** | What you compare against |
+| **Workload** | The set of calls we play |
+| **Seed** | A number that makes random choices repeatable |
+| **Trace** | The record of what happened, one line per request |
+| **Harness** | The code around the model that runs a conversation |

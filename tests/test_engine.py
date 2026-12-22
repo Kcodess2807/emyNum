@@ -16,7 +16,8 @@ def ask(*events, n_predict=2):
 
 
 def test_reads_tokens_and_timings():
-    r = ask({"content": "Hi"}, {"content": " there"}, DONE)
+    r = ask({"content": "Hi", "tokens": [7]}, {"content": " there", "tokens": [8, 9]}, DONE)
+    assert r.tokens == [7, 8, 9]
     assert (r.text, r.slot, r.cached, r.computed) == ("Hi there", 2, 90, 10)
     assert 0 < r.ttft_ms <= r.total_ms
 
@@ -28,3 +29,23 @@ def test_warm_up_has_no_first_token():
 def test_a_cut_stream_is_an_error():
     with pytest.raises(RuntimeError):
         ask({"content": "Hi"})
+
+
+def test_gives_up_only_while_waiting_for_the_first_token():
+    class Slow(httpx.AsyncByteStream):
+        def __init__(self, before, after):
+            self.before, self.after = before, after
+
+        async def __aiter__(self):
+            await asyncio.sleep(self.before)
+            yield b'data: {"content": "Hi", "tokens": [1]}\n\n'
+            await asyncio.sleep(self.after)
+            yield f"data: {json.dumps(DONE)}\n\n".encode()
+
+    def reply(before, after):
+        engine = Engine(transport=httpx.MockTransport(lambda request: httpx.Response(200, stream=Slow(before, after))))
+        return asyncio.run(engine.complete([1], patience_s=.1))
+
+    assert reply(0, .3).text == "Hi"  # slow to finish, but they already hear it
+    with pytest.raises(TimeoutError):
+        reply(.3, 0)

@@ -1,0 +1,81 @@
+{"ts": 52.58954299983998, "session": "call-01", "type": "call_start"}
+{"ts": 1731.5775659999417, "session": "call-01", "type": "speech_start"}
+{"ts": 6225.983861999794, "session": "call-01", "type": "turn_end", "playback_remaining_ms": 8072.912407878939}
+{"ts": 14772.873704999938, "session": "call-01", "type": "speech_start"}
+{"ts": 19901.78320899986, "session": "call-01", "type": "turn_end", "playback_remaining_ms": 12571.230235333212}
+{"ts": 34192.5113289999, "session": "call-01", "type": "speech_start"}
+{"ts": 37687.807469999825, "session": "call-01", "type": "turn_end", "playback_remaining_ms": 4797.750128515101}
+{"ts": 44315.59952399993, "session": "call-01", "type": "speech_start"}
+{"ts": 47952.752589999815, "session": "call-01", "type": "tool_start", "tool": "patient_record"}
+{"ts": 50276.4898129999, "session": "call-01", "type": "turn_end", "playback_remaining_ms": 9660.14234903019}
+{"ts": 62379.145277999894, "session": "call-01", "type": "speech_start"}
+{"ts": 65867.24269299998, "session": "call-01", "type": "turn_end", "playback_remaining_ms": 5112.872729545372}
+{"ts": 72843.27878699992, "session": "call-01", "type": "speech_start"}
+{"ts": 76793.68374799992, "session": "call-01", "type": "turn_end", "playback_remaining_ms": 6627.207519727366}
+{"ts": 83425.39313999987, "session": "call-01", "type": "call_end"}
+{"ts": 99151.43386299997, "session": "call-02", "type": "call_start"}
+{"ts": 99526.29936199992, "session": "call-02", "type": "speech_start"}
+{"ts": 106974.77005799988, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 10647.660939151596}
+{"ts": 119726.39264199983, "session": "call-02", "type": "speech_start"}
+{"ts": 123880.34112499986, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 11658.082114242381}
+{"ts": 137211.57485799995, "session": "call-02", "type": "speech_start"}
+{"ts": 140686.642852, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 4772.9178325152025}
+{"ts": 145904.83353699982, "session": "call-02", "type": "speech_start"}
+{"ts": 150584.2217689999, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 5140.560982545518}
+{"ts": 157439.47655999978, "session": "call-02", "type": "speech_start"}
+{"ts": 160776.20097199996, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 4872.993892515195}
+{"ts": 166858.1330349998, "session": "call-02", "type": "speech_start"}
+{"ts": 175381.28465199997, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 6782.589209727128}
+{"ts": 178403.69803299996, "session": "call-03", "type": "call_start"}
+{"ts": 180377.87594199996, "session": "call-03", "type": "speech_start"}
+{"ts": 182947.89132299979, "session": "call-04", "type": "call_start"}
+{"ts": 183152.11160299985, "session": "call-02", "type": "speech_start"}
+{"ts": 184811.56402899977, "session": "call-04", "type": "speech_start"}
+{"ts": 195234.18839999998, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 3521.855888545513}
+{"ts": 195338.15528799983, "session": "call-04", "type": "turn_end", "playback_remaining_ms": 5639.562427636149}
+{"ts": 195557.87011599977, "session": "call-02", "type": "turn_end", "playback_remaining_ms": 7702.100033000286}
+{"ts": 199861.78903299992, "session": "call-03", "type": "speech_start"}
+{"ts": 203236.71152899988, "session": "call-04", "type": "speech_start"}
+{"ts": 203368.5897099999, "session": "call-02", "type": "call_end"}
+{"ts": 208818.20232999985, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 4444.116929484939}
+{"ts": 211565.13651799993, "session": "call-04", "type": "tool_start", "tool": "find_slots"}
+{"ts": 213602.62667899998, "session": "call-03", "type": "speech_start"}
+{"ts": 216243.28912399983, "session": "call-04", "type": "turn_end", "playback_remaining_ms": 9955.448042151402}
+{"ts": 226496.28148899978, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 7925.276174848463}
+{"ts": 227726.5330959999, "session": "call-03", "type": "speech_start"}
+{"ts": 228057.2907809999, "session": "call-04", "type": "speech_start"}
+{"ts": 230260.73012799997, "session": "call-05", "type": "call_start"}
+{"ts": 230312.43350199997, "session": "call-04", "type": "tool_start", "tool": "patient_record"}
+{"ts": 230864.52001199996, "session": "call-05", "type": "speech_start"}
+{"ts": 231600.62624399984, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 6439.39980869682}
+{"ts": 236524.892873, "session": "call-05", "type": "turn_end", "playback_remaining_ms": 8423.022464999813}
+{"ts": 236720.59036899987, "session": "call-04", "type": "turn_end", "playback_remaining_ms": 10284.200723212154}
+{"ts": 239502.9528749999, "session": "call-03", "type": "speech_start"}
+{"ts": 247352.44080799998, "session": "call-05", "type": "speech_start"}
+{"ts": 248448.86205999978, "session": "call-04", "type": "speech_start"}
+{"ts": 256717.94121699987, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 6265.961653666542}
+{"ts": 260394.23757899998, "session": "call-05", "type": "call_end"}
+{"ts": 261399.49832499996, "session": "call-04", "type": "call_end"}
+{"ts": 263650.1068939999, "session": "call-03", "type": "speech_start"}
+{"ts": 280665.95351099997, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 6930.178987333202}
+{"ts": 289140.6859009999, "session": "call-03", "type": "speech_start"}
+{"ts": 294900.26307199994, "session": "call-03", "type": "tool_start", "tool": "patient_record"}
+{"ts": 300517.4904559999, "session": "call-03", "type": "turn_end", "playback_remaining_ms": 5708.84434266662}
+{"ts": 304739.759929, "session": "call-06", "type": "call_start"}
+{"ts": 305630.3333489998, "session": "call-06", "type": "speech_start"}
+{"ts": 306229.16023199994, "session": "call-03", "type": "call_end"}
+{"ts": 315898.4049099999, "session": "call-06", "type": "turn_end", "playback_remaining_ms": 10348.091924121254}
+{"ts": 327539.0925629999, "session": "call-06", "type": "speech_start"}
+{"ts": 330943.33280499995, "session": "call-06", "type": "tool_start", "tool": "book"}
+{"ts": 333952.23599999986, "session": "call-06", "type": "turn_end", "playback_remaining_ms": 11975.980387303047}
+{"ts": 333962.71167299984, "session": "call-06", "type": "speech_start"}
+{"ts": 337454.999608, "session": "call-06", "type": "tool_start", "tool": "find_slots"}
+{"ts": 339860.01385299984, "session": "call-06", "type": "turn_end", "playback_remaining_ms": 12312.957556363603}
+{"ts": 352776.0871769999, "session": "call-06", "type": "speech_start"}
+{"ts": 360065.51334999996, "session": "call-06", "type": "turn_end", "playback_remaining_ms": 5929.9004016364925}
+{"ts": 361471.200601, "session": "call-06", "type": "speech_start"}
+{"ts": 365547.89753, "session": "call-06", "type": "turn_end", "playback_remaining_ms": 12418.709879333212}
+{"ts": 379167.217124, "session": "call-06", "type": "speech_start"}
+{"ts": 381238.7248189998, "session": "call-06", "type": "tool_start", "tool": "book"}
+{"ts": 383074.069775, "session": "call-06", "type": "turn_end", "playback_remaining_ms": 9994.643315090914}
+{"ts": 393071.82675799984, "session": "call-06", "type": "call_end"}

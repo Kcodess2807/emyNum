@@ -1,0 +1,3 @@
+engine flags: --no-cache-idle-slots
+Windows free memory before start: 1500 MB
+GPU temperature before start: 67 C

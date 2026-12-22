@@ -2,7 +2,7 @@
 
 *An end-to-end study of cache retention across conversational pauses in cascaded voice agents*
 
-> **Status: design phase.** No component has been implemented and no result has been measured. This document states the problem, hypotheses, and method in advance. Findings will be added as they are produced, including negative ones.
+> **Status: early implementation.** The inference engine and the measurement rig run. The cache gateway and the live voice agent are not built, and no hypothesis has been tested yet. This document states the problem, hypotheses, and method in advance. Findings will be added as they are produced, including negative ones.
 
 ## Abstract
 
@@ -14,9 +14,9 @@ The voice runtime holds information the engine lacks: remaining audio playback, 
 
 ### 1.1 Motivation
 
-Time to first token (TTFT) is a large part of voice response latency. One published budget assigns the LLM 250 ms of a median response time of about 680 ms [1]. Production data from another provider reports a median call of 1 min 58 s with 6 to 9 turns [2], or roughly 13 to 20 s per turn. The LLM generates for only a small part of that time.
+Time to first token (TTFT) is a large part of voice response latency. One published budget assigns the LLM 250 ms of a median response time of about 680 ms [1]. In a phone call the LLM generates for only a small part of the time: the rest is playback, listening, and tool calls. Published production data reports a median call of 1 min 58 s [2].
 
-The underlying problem is recognised in LLM serving. An open vLLM proposal observes that agent sessions spend 40–60% of their time paused on tool calls, during which least-recently-used (LRU) eviction can discard their caches under concurrent load [3]. OmniCast studies a related problem for omni-modal voice models on data-centre GPUs [4].
+The underlying problem is recognised in LLM serving. An open vLLM proposal observes that agent sessions pause on tool calls, during which least-recently-used (LRU) eviction can discard their caches under concurrent load [3]. OmniCast studies a related problem for omni-modal voice models on data-centre GPUs [4].
 
 ### 1.2 Gap
 
@@ -74,7 +74,7 @@ flowchart TB
     S["Call simulator<br/>concurrent synthetic callers"] --> H
     H["Harness<br/>turn state, prompt builder, prefix audit"] -->|requests + call events| G
     G["Cache gateway<br/>policy, memory budget, routing"] --> E1["llama.cpp server A"]
-    G --> E2["llama.cpp server B<br/>(phase 5)"]
+    G --> E2["llama.cpp server B<br/>(milestone 7)"]
     G <-->|save / restore| R["System RAM"]
     G -.-> O["Metrics and traces"]
     E1 -.-> O
@@ -161,24 +161,27 @@ When the budget is exceeded, the gateway first saves the idle session with the l
 | Harness and gateway | Python, asyncio |
 | Speech | Silero VAD, faster-whisper, and a streaming TTS, all on CPU |
 | Infrastructure | Docker, Prometheus, Grafana, OpenTelemetry |
-| Hardware | RTX 3050 Laptop (4 GB) with 16 GB RAM for development, and a rented 24 GB GPU for final runs |
+| Hardware | RTX 3050 Laptop (4 GB) with 16 GB RAM |
 
-| Phase | Deliverable | Complete when |
+| Milestone | Deliverable | Complete when |
 |---|---|---|
-| **1. End-to-end agent** | One live caller, with interruption | Every turn has a full trace |
-| **2. Measurement** | Simulator, prefix audit, and cost curves | The hold, reload, and recompute trade-off is charted |
+| **0. Engine** (done) | A pinned llama.cpp server on the GPU | Cached and uncached TTFT are measured |
+| **1. Rig** (done) | Simulated callers, tracing, and prefix audit | Twenty overlapping calls are traced turn by turn |
+| **2. Baseline** | Cost of holding, restoring, and recomputing, using the unmodified engine | The trade-off is charted under increasing memory pressure |
 | **3. Cache gateway** | Voice-aware policy with a memory budget | All policies are compared on the same workload |
-| **4. Engine modification** | One focused C++ change to llama.cpp | Its effect is measured against the unmodified engine |
-| **5. Multi-server routing** | Two servers with cache-aware routing | Compared with cache-unaware routing |
+| **4. Live agent** | One spoken call, with interruption | Every turn has a full trace |
+| **5. Write-up** | Results, including rejected hypotheses | The main chart can be reproduced from this repository |
+| *6. Engine modification* | *One focused C++ change to llama.cpp* | *Its effect is measured against the unmodified engine* |
+| *7. Multi-server routing* | *Two servers with cache-aware routing* | *Compared with cache-unaware routing* |
 
-Phase 2 begins by testing the engine's default behaviour, since that result determines how much room a new policy has to improve.
+Milestones 6 and 7 are undertaken only if time allows. Measurement comes before the gateway because the engine's default behaviour determines how much room a new policy has to improve. The full design is in [DESIGN.md](DESIGN.md), and findings are recorded in [DESIGN_LOGS.md](DESIGN_LOGS.md).
 
 ## 7. Scope and Limitations
 
 - **Cascaded agents only.** Speech-to-speech models, telephony, and WebRTC are excluded.
 - **Synthetic pauses.** We found no public voice dataset containing turn gaps and tool durations. All simulator assumptions will be published, along with sensitivity to them.
 - **Quantized models.** Absolute latencies will differ from full-precision deployments.
-- **Small scale.** Results from one or two GPUs may not extend to large clusters.
+- **Small scale.** All results come from one 4 GB laptop GPU and may not extend to larger cards or clusters.
 - **Self-hosted inference only.** Hosted LLM APIs manage cache lifetime themselves.
 
 ## 8. Related Work
@@ -188,7 +191,7 @@ Phase 2 begins by testing the engine's default behaviour, since that result dete
 | OmniCast [4] | Next-use eviction and speech-triggered preloading for omni-modal voice models | Closest prior work. emyNum studies cascaded agents on small GPUs |
 | InferCept [7] | Chooses to preserve, discard, or swap the cache at each pause | Basis for the hold, reload, or recompute framing |
 | Continuum [8] | Sets cache lifetimes from tool-call durations | Informs the handling of tool pauses |
-| PARK [9] | Joint routing and retention for multi-turn agents | Related to phase 5, at a much larger scale |
+| PARK [9] | Joint routing and retention for multi-turn agents | Related to milestone 7, at a much larger scale |
 
 ## References
 

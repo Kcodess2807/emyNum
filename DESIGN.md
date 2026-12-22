@@ -1,6 +1,6 @@
 # emyNum build design
 
-**Status:** approved 23 December 2026. Milestone 0 is done; milestone 1 is next. What we found and why things changed is in `DESIGN_LOGS.md`, how the pieces connect is in `FLOW.md`, and the background is explained in `STUDY.md`.
+**Status:** approved 23 December 2026. Milestones 0 and 1 are done; milestone 2 is next. What we found and why things changed is in `DESIGN_LOGS.md`, how the pieces connect is in `FLOW.md`, and the background is explained in `STUDY.md`.
 
 The README says *what we want to find out*. This document says *what we build to find it out*, in what order, and how we know each step is done.
 
@@ -179,7 +179,7 @@ Checked against the llama.cpp server README on 20 December 2026.
 | **llama-server** | Runs the model, owns the KV cache | Know anything about calls |
 | **gateway** | Maps session to slot, enforces the budget, runs the policy, proxies completions | Build prompts or touch audio |
 | **harness** | Turn state, append-only prompt, prefix audit, emits call events | Decide anything about memory |
-| **simulator** | Scripted callers with controlled pauses, tools, languages | Wait for the server (arrivals are open-loop) |
+| **simulator** | Scripted callers with controlled pauses, tools, languages | Slow down new calls when the server is slow. Within a call, people wait for the answer, and hang up after 10 s of silence |
 | **voice loop** | VAD, speech-to-text, text-to-speech, interruption | Exist before milestone 4 |
 
 **Two interfaces, both HTTP on localhost:**
@@ -217,7 +217,7 @@ speech_end_ts, stt_final_ts, first_sentence_ts, first_audio_ts,
 interrupted, audio_stop_ms, filler_played
 ```
 
-Latency is measured from `intended_send_ts`, so a slow server can't hide its own queue.
+Latency is measured from `intended_send_ts`, the moment the caller stops speaking, so a slow server can't hide its own queue. The fields as built are in `harness/session.py`; the gateway's own (`decision`, `reason`, `restore_ms`) arrive with milestone 3.
 
 ## 6. How the gateway controls the cache
 
@@ -276,7 +276,7 @@ Measurement comes before the live voice agent, because the baseline decides whet
 | # | Milestone | Done when |
 |---|---|---|
 | **0** ✓ | **Engine up.** llama-server on the GPU in WSL2, pinned commit, metrics on. Confirm the three unknowns in §3. | One script starts it and prints TTFT for a cached and an uncached 4K prompt |
-| **1** | **Rig.** Simulator, harness, trace writer, prefix audit. No gateway yet: requests go straight to the engine. | 20 scripted calls run and every turn has a trace line. The scripts include interruptions, slow tools and a mid-call language switch. The audit flags a deliberately changed prompt |
+| **1** ✓ | **Rig.** Simulator, harness, trace writer, prefix audit. No gateway yet: requests go straight to the engine. | 20 scripted calls run and every turn has a trace line. The scripts include interruptions, slow tools and a mid-call language switch. The audit flags a deliberately changed prompt |
 | **2** | **Baseline and cost curves.** Hold vs RAM restore vs recompute, across context size and pause length, at 0.5× to 4× pressure, stock engine only, in the setups listed in §3. | Charts exist (p50 and p90 per stage, in Grafana and in the report), and we can state how often the default makes a caller wait. **Go/no-go:** if it almost never does, the project becomes the measurement study plus the audit, and we say so |
 | **3** | **Gateway.** Proxy, session table, budget, policies A and B, oracle. | All six policies run on the same recorded workload, three repeats each |
 | **4** | **Live call.** Streaming voice loop (Silero VAD, faster-whisper, a small local TTS, all on CPU) through the same gateway, with interruption and spoken filler during slow tools (§11). | One spoken conversation, fully traced, while simulated calls create pressure. Audio stops within 200 ms of detecting the caller (target), and a 3-second tool call leaves no silence |
@@ -359,6 +359,7 @@ tests/
 | Saving 448 MiB per call is slower than recomputing | That is one of the cost curves; policy B is dropped if so |
 | 4 GB is too tight for the model plus a useful number of calls | Smaller quantization or a 1B model, stated with every result |
 | GPU passthrough in WSL2 or Docker misbehaves | Fall back to the native Windows CUDA build for development |
+| The laptop itself distorts the timings (short memory, a hot GPU) | It already has, see `DESIGN_LOGS.md`. Every run records both, waits for the GPU to cool and warns when memory is short |
 | llama.cpp changes under us | Pin one commit for every published number |
 | Synthetic pauses don't resemble real calls | Publish the assumptions and show sensitivity to them |
 

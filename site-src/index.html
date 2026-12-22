@@ -356,10 +356,10 @@ article { z-index: 2; color: #fff; }
       <div class="words">
         <h2>Where it stands</h2>
         <ol class="road">
-          <li class="now" aria-current="step"><h3>Plan it</h3><p>We are here. Nothing is built or measured yet.</p></li>
-          <li><h3>Build a phone agent</h3><p>One caller, from start to finish</p></li>
-          <li><h3>Measure the waiting</h3><p>Many callers at once</p></li>
+          <li><h3>Plan it</h3><p>Done</p></li>
+          <li class="now" aria-current="step"><h3>Measure the waiting</h3><p>We are here: many simulated callers, one small GPU. No results to share yet.</p></li>
           <li><h3>Teach it to listen</h3><p>And compare it with what people use today</p></li>
+          <li><h3>Talk to it</h3><p>One live caller, by voice, from start to finish</p></li>
           <li><h3>Improve the engine</h3><p>One focused change inside llama.cpp</p></li>
           <li><h3>Add a second server</h3><p>Send callers to the one that remembers them</p></li>
         </ol>
@@ -513,7 +513,7 @@ article { z-index: 2; color: #fff; }
   if (!scene) document.querySelector('.lab').hidden = true;
 
   /* ---------- Roadmap: the land comes to life as far as the step you point at ---------- */
-  document.querySelectorAll('.road li').forEach((li, i) => { li.addEventListener('pointerenter', () => { if (scene) scene.live.built = (i + 1) / 6 + (i === 5 ? .1 : 0); }); li.addEventListener('pointerleave', () => { if (scene) scene.live.built = 1 / 6; }); });
+  document.querySelectorAll('.road li').forEach((li, i) => { li.addEventListener('pointerenter', () => { if (scene) scene.live.built = (i + 1) / 6 + (i === 5 ? .1 : 0); }); li.addEventListener('pointerleave', () => { if (scene) scene.live.built = 2 / 6; }); });
 
 })();
 </script>
