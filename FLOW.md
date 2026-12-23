@@ -31,7 +31,15 @@ To change the engine's settings for a run, put them after `--`, for example `...
 | Compare them | `uv run --group charts python -m emynum.bench.compare experiments/2026-12-24-m2` | Tables, two charts and the go/no-go answer. Works on a half-finished sweep too |
 | Terminal 1 | `wsl -d Ubuntu -- bash deploy/start-engine.sh` | Starts the model. Ready when it prints `listening`. Ctrl+C stops it |
 | Terminal 2 | `wsl -d Ubuntu -- bash deploy/in-wsl.sh python -m emynum.bench.first_token` | Takes the milestone 0 measurement, about two minutes |
+| Turn-end test | `uv run python -m emynum.bench.turn_end` | Scores the turn-end rules on real phone calls (§6.2). No GPU. Needs the download below, once |
 | Any time | `uv run pytest` | Unit tests. No GPU needed |
+
+The phone calls for the turn-end test (47 MB, no licence limits, not in the repo). The hash printed should start with `7BBC4DD5EDC82B00`:
+
+```
+curl.exe --create-dirs -o data/switchboard_word_alignments.tar.gz https://www.openslr.org/resources/5/switchboard_word_alignments.tar.gz
+Get-FileHash data/switchboard_word_alignments.tar.gz
+```
 
 What `start-engine.sh` does, in order:
 
@@ -113,7 +121,7 @@ One caller, one turn (`callers.py`):
 wait until the agent's last reply has finished playing, plus a pause
    (or cut in early: the words they never heard are removed from the prompt)
      └─► "speech_start"
-           └─► speak (2.5 words a second)
+           └─► speak (3.3 words a second)
                  └─► stop speaking: THE WAIT STARTS HERE
                        └─► harness asks the engine
                              ├─ first token: THE WAIT ENDS
@@ -163,6 +171,19 @@ The four setups are the engine's own switches:
 
 `compare.py` then asks of every slow returning turn: were its tokens *read again*? If not, was anyone else being served? If nobody was, the time went on *copying*. Otherwise the *engine was busy*, and we don't guess further. A run is finished only when its folder has `conditions.txt`.
 
+### 6.2 Has the caller finished? (`voice/turn_end.py`)
+
+Works on its own today. The live call (*planned*, milestone 4) will ask it each time the caller falls silent.
+
+```
+caller falls silent ─► look at the words so far
+   ├─ last word leaves the sentence open ("and", "the", "um") ─► allow 1,600 ms
+   ├─ 15 words or fewer                                       ─► allow   600 ms
+   └─ anything else                                           ─► allow   900 ms
+        └─► they speak again first?  yes ─► same turn, keep listening
+                                     no ──► the turn is over: ask the model
+```
+
 ## 7. One turn in the finished system (*planned*)
 
 ```
@@ -203,11 +224,13 @@ A step-by-step example with four callers is in `DESIGN.md` §1.2.
 | `emynum/harness/prompt.py` | The prompt, as tokens, growing only at the end |
 | `emynum/harness/audit.py` | Finds the first changed token |
 | `emynum/harness/session.py` | One call's state, signals and trace lines |
+| `emynum/voice/turn_end.py` | How long a silence to allow before answering |
+| `emynum/bench/turn_end.py` | Tests that on real phone calls, against a fixed wait |
 | `emynum/bench/run.py` | Plays a whole workload and saves it |
 | `emynum/bench/report.py` | The summary of one run |
 | `deploy/laptop.ps1` | Reads how busy the laptop is, not counting WSL |
 | `deploy/sweep.sh` | All milestone 2 runs, in mixed order |
 | `emynum/bench/compare.py` | Compares a sweep, draws the charts, applies the go/no-go rule |
 | `emynum/bench/first_token.py` | What it costs to bring one caller back, at one or more conversation sizes |
-| `tests/` | `test_engine.py` checks the client, `test_rig.py` runs all the calls against a pretend engine at 100 times the speed, `test_compare.py` checks the causes and the rule |
+| `tests/` | `test_engine.py` checks the client, `test_rig.py` runs all the calls against a pretend engine at 100 times the speed, `test_compare.py` checks the causes and the rule, `test_turn_end.py` checks the turn-end rules |
 | `experiments/` | Raw numbers of every run |

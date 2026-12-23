@@ -6,6 +6,46 @@ Each entry: what happened, the evidence, and what we do about it. Old entries ar
 
 ---
 
+## 2026-12-23: Turn-end detection, tested on real phone calls
+
+**Built early,** while the laptop was too busy for milestone 2: `voice/turn_end.py` (the rules) and `bench/turn_end.py` (the test). 8 unit tests. Nothing uses it yet; the live call will.
+
+**The rules:** wait 1,600 ms if the last word leaves the sentence open ("and", "the", "um"), 600 ms if the turn is 15 words or shorter, otherwise 900 ms. No trained model.
+
+**The test:** Switchboard, over 2,400 recorded phone conversations with every word timed. A pause the speaker ends themselves was not the end of the turn; one the other person answers was. The word list and waits were chosen on the odd-numbered calls. These scores are from the even-numbered ones (138,270 pauses):
+
+| | Talks into an unfinished pause | Wait at a real end |
+|---|---|---|
+| Fixed 700 ms | 25.4% | 700 ms |
+| Fixed 1,000 ms | 10.5% | 1,000 ms |
+| **Our rules** | **10.3%** | **864 ms** |
+| Fixed wait that interrupts as often as our rules | 10.3% | 1,007 ms |
+
+### Finding 1: the words help, but only a little
+
+About 140 ms faster (14%) for the same number of interruptions. On turns of up to 15 words it is 695 against 823 ms, with 18.9% talked into. If speech-to-text drops "um", as some do, interruptions rise from 10.3% to 12.3%.
+
+**What it changes:** we keep the rules, since they are a few lines, but don't present them as a breakthrough. One in ten pauses is still talked into, so barge-in has to work well. Tone of voice is what these rules can't hear.
+
+### Finding 2: this wait may be bigger than the one we are working on
+
+600 to 1,600 ms pass *before* the model is even asked. With the cache on the GPU, the first token took 44 ms.
+
+**What it changes:** the gateway gets a second chance to act early. When the caller falls silent, it can fetch the cache during this wait, before we're sure they have finished. A warm-up took 595 ms (median, milestone 0), so this could cover even a short "yes". An idea to test in milestone 3, not a result. The write-up must also say that our 600 ms target leaves this wait out.
+
+### Finding 3: real people speak faster than our fake callers
+
+3.3 words a second, against the 2.5 we assumed. Faster speech leaves less time to fetch a cache behind it. **Changed** in `sim/workload.py` before the sweep, since changing it later would mean measuring everything again. The agent still speaks at 2.5. Milestone 1's runs used the old speed, so they can't be compared directly with new ones.
+
+### Limits
+
+- These are Americans chatting with strangers, not clinic callers. They also know the other side is human.
+- Hindi words are in the list but untested on real speech.
+- Turns that are only "yeah" or "uh-huh" were left out, because we can't tell answering from listening.
+- The transcript is hand-corrected. Real speech-to-text makes mistakes and arrives late.
+
+---
+
 ## 2026-12-23: Runs now watch the laptop from start to finish
 
 **Why:** the busy check only looked before a run. Other jobs on this laptop start and stop all day, so one could spoil a run halfway and nobody would know.

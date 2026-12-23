@@ -348,10 +348,12 @@ emynum/
     callers.py    plays one scripted caller
     workload.py   generates a repeatable set of callers from a seed
   voice/
+    turn_end.py   decides how long a silence to allow before answering
     loop.py       microphone, speech-to-text, text-to-speech, interruption (milestone 4)
   bench/
     run.py        runs one workload with one policy and saves the traces
     report.py     summarises one run
+    turn_end.py   tests the turn-end rules on real phone calls
     compare.py    compares a whole sweep, draws the charts, applies the rule in §7.2
 deploy/           docker-compose.yml, prometheus.yml, grafana/
 experiments/      one folder per run: config, engine commit, raw traces, charts
@@ -401,7 +403,7 @@ Chosen on 22 December 2026 from a list of twelve voice-agent project ideas. The 
 | 2 | **Language switch** (small) | 1, simulated | Tests one thing: does switching language rewrite the system prompt and throw away the cache? No live language detection |
 | 3 | **Latency budget dashboard** | 2, extended in 4 | Shows how much of the wait is cache and how much is speech-to-text, model or text-to-speech |
 | 4 | **Streaming pipeline from scratch** | 4 | Without streaming, the speech stages would hide the cache's effect. Speech is synthesized one sentence at a time |
-| 5 | **Turn-end detection** (small) | 4 | Rules on silence length and the words so far, no trained model. Compared with a fixed silence timeout |
+| 5 | **Turn-end detection** (small) | 4 | Rules on silence length and the words so far, no trained model. Compared with a fixed silence timeout. **Built early** and tested on real calls: 864 ms against 1,007 ms at the same rate of interruptions |
 | 6 | **Barge-in** | 4 | The caller never heard the rest of the reply, so history must be cut to what was spoken. That edits the prompt and can invalidate cached tokens. We measure what it costs; the unspoken text is kept by the harness |
 | 7 | **Tool calls behind natural talk** | 4 | "One sec, checking that" fills the silence, and `tool_start` tells the gateway this conversation is idle for a while |
 

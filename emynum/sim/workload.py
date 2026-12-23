@@ -1,13 +1,13 @@
 """Invents a set of phone calls. The same settings and seed always give exactly the same calls.
 
-The timings are assumptions, not recordings of real callers. They are all in this file so that
+Apart from the callers' speaking speed, the timings are assumptions, not recordings of real callers. They are all in this file so that
 anyone can disagree with them and rerun.
 """
 import random
 from dataclasses import dataclass
 
-WORDS_PER_SECOND = 2.5  # ordinary speaking speed, 150 words a minute
-REPLY_TOKENS_PER_SECOND = 3.3  # the same speed counted in tokens, about 1.3 per English word
+WORDS_PER_SECOND = 3.3  # the caller. Measured on real phone calls (Switchboard), see DESIGN_LOGS.md
+REPLY_TOKENS_PER_SECOND = 3.3  # the agent, a calmer 150 words a minute at about 1.3 tokens a word
 PATIENCE_MS = 10_000  # silence before a caller gives up and hangs up
 
 SYSTEM = """You are the phone receptionist of the Lakeside Clinic. You speak on the phone, so answer in one or two \

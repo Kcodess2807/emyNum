@@ -187,6 +187,23 @@ your voice ─► VAD ─► speech-to-text ─► LLM ─► text-to-speech ─
 - **Streaming** means each stage starts before the previous one has finished. The first sentence can be spoken while the second is being written.
 - **Barge-in** is interrupting the AI. It must go quiet, and the words she never heard must be removed from the history. That changes the prompt, so it costs some cache.
 
+### Has she finished, or is she thinking?
+
+"I'd like to come on..." and then silence. Answer now and you talk over her. Wait two seconds every time and the agent feels slow. This is called **turn-end detection** or *endpointing*, and every voice agent has to solve it.
+
+The simple way is a fixed silence, say one second. Ours also looks at the last word. In real calls, people were done only 2% of the time after "their" and 4% after "because", but 62% after "though" (**measured**, odd-numbered calls).
+
+| Same share of pauses talked into (10.3%) | Wait at a real end |
+|---|---|
+| Fixed wait | 1,007 ms |
+| Looking at the words | 864 ms |
+
+- **There are always two numbers.** Anyone can be faster by interrupting more. So compare the wait *at the same rate of interruptions*. If someone quotes only one of them, ask for the other.
+- **Choose on one half, score on the other.** We picked the words from the odd-numbered calls and scored on the even ones. Scoring on the same calls would partly measure our memory of them.
+- **The gain is small, and we say so.** Commercial systems also listen to the tone of voice, which usually falls at the end of a sentence. Ours can't hear that.
+
+This wait is also useful time: the cache could be fetched during it.
+
 ## 9. Reading the code
 
 Start with these, in this order:
@@ -217,6 +234,7 @@ Start with these, in this order:
 9. Why does a caller who hangs up count as a 10-second wait instead of being left out?
 10. Which signal would have saved the caller the engine wiped by mistake?
 11. Why does the go/no-go rule look at the *best* stock setup and not the default?
+12. A turn-end detector answers in 400 ms on average. Is it better than ours?
 
 <details>
 <summary>Answers</summary>
@@ -232,6 +250,7 @@ Start with these, in this order:
 9. Leaving them out would make the worst systems look best: the slower it is, the more bad waits would vanish.
 10. `call_end`. Two finished calls were taking up space that could have been freed.
 11. If changing one flag fixes the waiting, nobody needs a gateway. Beating only the default would exaggerate our gain.
+12. You can't say until you know how often it talks into a pause. A fixed 300 ms is faster still, and talked into 80% of them.
 
 </details>
 
