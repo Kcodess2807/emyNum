@@ -165,6 +165,16 @@ These habits matter more in an interview than any single number.
 - **Predict, then test.** We guessed that the missing time was copying, predicted it would vanish with parking off, and it did. That is stronger than guessing after the fact.
 - **Send requests on schedule** (*open loop*). If a fake caller waits for a slow server before speaking again, the test hides the slowness it should reveal.
 
+### How milestone 2 is set up
+
+It asks one question: **how good is llama.cpp with nothing of ours added?** If it's good enough, the gateway isn't worth building.
+
+- **Decide what counts before you look.** Our rule is in `DESIGN.md` §7.2. If you choose the threshold after seeing the numbers, you can always find one that gives the answer you wanted.
+- **Mix the order.** If setup A always ran first on a cool laptop and D last on a hot one, D would look worse because of heat.
+- **Repeat with different callers.** Three seeds give three sets of calls. If a setup only wins with one of them, it hasn't won.
+- **Know what you can't tell apart.** If a caller waits while the engine also serves someone else, we can't say whether copying or queueing caused it. So we call it "busy" and don't count it in our favour.
+- **Refuse bad conditions.** On the first attempt the laptop was rendering video and training models. Those timings would have been about the video.
+
 ## 8. The voice side (milestone 4)
 
 ```
@@ -206,6 +216,7 @@ Start with these, in this order:
 8. A reply took 4 seconds, everything was remembered, and only 30 ms went on reading. Where did the time go?
 9. Why does a caller who hangs up count as a 10-second wait instead of being left out?
 10. Which signal would have saved the caller the engine wiped by mistake?
+11. Why does the go/no-go rule look at the *best* stock setup and not the default?
 
 <details>
 <summary>Answers</summary>
@@ -220,6 +231,7 @@ Start with these, in this order:
 8. Copying caches to or from RAM, or waiting behind other callers.
 9. Leaving them out would make the worst systems look best: the slower it is, the more bad waits would vanish.
 10. `call_end`. Two finished calls were taking up space that could have been freed.
+11. If changing one flag fixes the waiting, nobody needs a gateway. Beating only the default would exaggerate our gain.
 
 </details>
 

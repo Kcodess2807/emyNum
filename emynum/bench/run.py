@@ -46,6 +46,8 @@ async def main():
     ap.add_argument("--calls", type=int, default=20)
     ap.add_argument("--live", type=float, default=6, help="roughly how many calls overlap")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--longest-record", type=int, default=2000, help="most words of notes about one caller. 1800 keeps "
+                    "every call under 4,096 tokens, so it fits in a separate slot")
     ap.add_argument("--capacity", type=int, default=12288, help="tokens the GPU can hold (CTX in start-engine.sh)")
     ap.add_argument("--fault", choices=FAULTS, help="; ".join(f"{k}: {v}" for k, v in FAULTS.items()))
     a = ap.parse_args()
@@ -54,7 +56,7 @@ async def main():
     about = await engine.about()
     if about["prompt_tokens_so_far"]:
         print("WARNING: this engine has already served requests. Its caches may help this run. Restart it for real results.")
-    calls = generate(a.seed, a.calls, a.live)
+    calls = generate(a.seed, a.calls, a.live, record_words=(900, a.longest_record))
     total = sum(1 + bool(t.tool) for c in calls for t in c.turns)
     out = Path("experiments") / a.name
     out.mkdir(parents=True)  # refuses to overwrite an earlier run

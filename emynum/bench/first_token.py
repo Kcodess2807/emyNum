@@ -1,6 +1,6 @@
-"""Milestone 0: how long does a caller wait, depending on where their conversation's cache is?
+"""How long does a caller wait, depending on where their conversation's cache is and how long it is?
 
-    python -m emynum.bench.first_token [--tokens 4000] [--trials 7]
+    python -m emynum.bench.first_token [--tokens 500 2000 4000] [--trials 7] [--name cost-curves]
 
 Each trial invents a new conversation, so nothing is left over from the trial before.
 """
@@ -52,35 +52,49 @@ async def trial(engine, rng, n):
     return rows
 
 
-async def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="http://127.0.0.1:8080")
-    ap.add_argument("--tokens", type=int, default=4000)
-    ap.add_argument("--trials", type=int, default=7)
-    ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--out", type=Path)
-    a = ap.parse_args()
-    engine, rng = Engine(a.url), random.Random(a.seed)
-    await trial(engine, rng, a.tokens)  # thrown away: the GPU's clocks need waking up
-    trials = [await trial(engine, rng, a.tokens) for _ in range(a.trials)]
-    slots = await engine.slots()
-    await engine.close()
+def wait_ms(row):
+    return row.get("ttft_ms") or row["total_ms"]
 
-    print(f"{a.tokens}-token conversation, {a.trials} trials. Milliseconds, median (min to max)\n")
+
+def show(tokens, trials):
+    print(f"\n{tokens}-token conversation, {len(trials)} trials. Milliseconds, median (min to max)\n")
     print(f"{'where the cache was':<22}{'wait for first token':<25}{'of it, reading':>15}{'tokens reused':>17}{'tokens read':>21}")
     for name in trials[0]:
-        ms = [t[name].get("ttft_ms") or t[name]["total_ms"] for t in trials]
+        ms = [wait_ms(t[name]) for t in trials]
         wait = f"{statistics.median(ms):.0f} ({min(ms):.0f} to {max(ms):.0f})"
         read = [t[name]["prompt_ms"] for t in trials if "prompt_ms" in t[name]]
         read = f"{statistics.median(read):.0f}" if read else ""
         seen = {(t[name]["cached"], t[name]["computed"]) for t in trials if "cached" in t[name]}
         cached, computed = (" / ".join(str(x) for x in sorted({s[i] for s in seen})) for i in (0, 1))
         print(f"{name:<22}{wait:<25}{read:>15}{cached:>17}{computed:>21}")
-    if a.out:
-        a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(json.dumps({"args": {k: str(v) for k, v in vars(a).items()}, "trials": trials,
-                                     "slots": slots}, indent=1), encoding="utf-8")
-        print(f"\nraw numbers: {a.out}")
+
+
+async def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="http://127.0.0.1:8080")
+    ap.add_argument("--tokens", type=int, nargs="+", default=[4000], help="two calls of this size must fit on the GPU")
+    ap.add_argument("--trials", type=int, default=7)
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--name", help="save the raw numbers to experiments/<name>")
+    a = ap.parse_args()
+    engine, rng = Engine(a.url), random.Random(a.seed)
+    out = Path("experiments") / a.name if a.name else None
+    if out:
+        out.mkdir(parents=True)  # refuses to overwrite an earlier run
+    await trial(engine, rng, a.tokens[0])  # thrown away: the GPU's clocks need waking up
+    results = {n: [] for n in a.tokens}
+    for _ in range(a.trials):  # every size once per round, in a new order, so heat doesn't favour one size
+        for n in rng.sample(a.tokens, len(a.tokens)):
+            results[n].append(await trial(engine, rng, n))
+    slots = await engine.slots()
+    await engine.close()
+
+    for n, trials in results.items():
+        show(n, trials)
+    if out:
+        (out / "first_token.json").write_text(json.dumps({"args": vars(a), "trials": results, "slots": slots}, indent=1),
+                                              encoding="utf-8")
+        print(f"raw numbers: {out}")
 
 
 if __name__ == "__main__":

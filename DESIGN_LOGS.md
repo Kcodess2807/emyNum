@@ -6,6 +6,28 @@ Each entry: what happened, the evidence, and what we do about it. Old entries ar
 
 ---
 
+## 2026-12-23: Milestone 2 built, not yet measured
+
+**Built:** `deploy/sweep.sh` (every run in one command, can be stopped and continued), `bench/compare.py` (tables, charts, the go/no-go rule), several conversation sizes in `bench/first_token.py`, and stricter checks in `deploy/experiment.sh`. 21 unit tests.
+
+**Not measured yet.** When we were ready, the laptop was rendering a video, training two models and running Blender. The CPU was at 100%, 2.9 GB of the 4 GB GPU was taken, and WSL couldn't start. Any number from then would describe those programs, not llama.cpp.
+
+**Not tested yet:** the new checks in `experiment.sh` on the real engine. The sweep's order, refusing, crashing and resuming were tested with a stand-in script, and the charts with invented data that isn't in the repo.
+
+### Decisions
+
+| Decision | Why |
+|---|---|
+| The go/no-go rule was written before the data (`DESIGN.md` §7.2) | Choosing a threshold after seeing the results lets us pick the answer |
+| A run now *refuses* to start when the laptop is busy, instead of warning | Milestone 1's warning would have been easy to ignore at 3 a.m. `FORCE=1` overrides it, and the report then marks the run as unfair |
+| Four setups × four loads × three seeds, order mixed within each seed | Stopping early still leaves complete comparisons, and a slowly heating laptop doesn't favour one setup |
+| Notes about each caller are capped at 1,800 words in the sweep | The longest calls came close to 4,096 tokens, which is all a separate slot holds. They would have failed for a reason unrelated to the question |
+| Separate space gets 3 slots, shared space 4 | Both have 12,288 tokens. Four separate slots would hold only 3,072 each, too little for one call |
+| "Copying" is only claimed when nobody else was being served | From outside, copying and queueing look the same. So the cache's share is a lower bound |
+| **Grafana moves to milestone 3** | It would run in the same 6 GB of WSL as the engine and disturb the measurement. Charts come from the saved traces instead. It becomes useful once the gateway has live metrics |
+
+---
+
 ## 2026-12-23: Milestone 1, twenty simulated callers
 
 **Built:** the call generator (`sim/workload.py`), the callers (`sim/callers.py`), the harness (`harness/prompt.py`, `audit.py`, `session.py`), the runner and summary (`bench/run.py`, `report.py`), and `deploy/experiment.sh`, which gives every run a fresh engine. 17 unit tests, no GPU needed.

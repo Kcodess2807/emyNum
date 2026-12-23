@@ -2,7 +2,7 @@
 
 How the pieces connect and what happens in what order. This describes **what exists in the code today**; parts still to come are marked *planned*. New to the topic? Read `STUDY.md` first.
 
-**Now:** milestones 0 and 1 done. Next: milestone 2, the baseline.
+**Now:** milestones 0 and 1 done. Milestone 2, the baseline, is built and waiting for a quiet laptop.
 
 ## 1. The whole system
 
@@ -27,6 +27,8 @@ To change the engine's settings for a run, put them after `--`, for example `...
 | Once | `wsl -d Ubuntu -- bash deploy/get-engine.sh` | Downloads the engine and model (about 2.7 GB) into `~/emynum-engine` in WSL and checks their hashes |
 | **Run callers** | `wsl -d Ubuntu -- bash deploy/experiment.sh --name my-run --calls 6 --live 2` | Starts a fresh engine, plays the calls, prints a summary, stops the engine. Results go to `experiments/my-run/` |
 | Read a run again | `uv run python -m emynum.bench.report experiments/my-run` | Prints the summary |
+| **Milestone 2** | `wsl -d Ubuntu -- bash deploy/sweep.sh 2026-12-24-m2` | Every setup at every load (§6.1). Takes hours. Stop it any time; the same line continues |
+| Compare them | `uv run --group charts python -m emynum.bench.compare experiments/2026-12-24-m2` | Tables, two charts and the go/no-go answer. Works on a half-finished sweep too |
 | Terminal 1 | `wsl -d Ubuntu -- bash deploy/start-engine.sh` | Starts the model. Ready when it prints `listening`. Ctrl+C stops it |
 | Terminal 2 | `wsl -d Ubuntu -- bash deploy/in-wsl.sh python -m emynum.bench.first_token` | Takes the milestone 0 measurement, about two minutes |
 | Any time | `uv run pytest` | Unit tests. No GPU needed |
@@ -97,7 +99,8 @@ The first trial is thrown away, because the GPU needs a moment to leave its powe
 ## 6. What a run with fake callers does
 
 ```
-experiment.sh   wait for the GPU to cool ─► note free memory ─► start a fresh engine
+experiment.sh   wait for the GPU to cool ─► is the laptop quiet?  no ─► refuse
+     │                                    (memory, CPU, GPU)   yes ─► start a fresh engine
      └─► run.py
            ├─ workload.py   invent the calls from a seed (same seed, same calls)
            ├─ callers.py    play them all at once, in real time
@@ -138,6 +141,26 @@ Inside "harness asks the engine" (`session.py`):
 | hung up waiting | 10 s without a word | |
 
 *p50 reading* is the part the GPU spent reading. A long wait with little reading means the time went elsewhere.
+
+### 6.1 The sweep (milestone 2)
+
+```
+sweep.sh
+  ├─ cost curves   first_token.py at 500 to 5,500 tokens, seven rounds
+  └─ for each seed (7, 8, 9)
+        16 runs in mixed order = 4 setups × 2, 4, 8 or 16 calls at once
+           └─► laptop busy?  try again every 2 minutes, give up after an hour
+                 └─► experiment.sh ─► experiments/<sweep>/<setup>_live4_seed7/
+```
+
+The four setups are the engine's own switches:
+
+| | Parks idle calls in RAM | Doesn't |
+|---|---|---|
+| **One shared space** | `shared-park` (the default) | `shared-keep` |
+| **Separate space per call** | `split-park` | `split-keep` |
+
+`compare.py` then asks of every slow returning turn: were its tokens *read again*? If not, was anyone else being served? If nobody was, the time went on *copying*. Otherwise the *engine was busy*, and we don't guess further. A run is finished only when its folder has `conditions.txt`.
 
 ## 7. One turn in the finished system (*planned*)
 
@@ -180,7 +203,9 @@ A step-by-step example with four callers is in `DESIGN.md` §1.2.
 | `emynum/harness/audit.py` | Finds the first changed token |
 | `emynum/harness/session.py` | One call's state, signals and trace lines |
 | `emynum/bench/run.py` | Plays a whole workload and saves it |
-| `emynum/bench/report.py` | The summary |
-| `emynum/bench/first_token.py` | The milestone 0 measurement |
-| `tests/` | `test_engine.py` checks the client, `test_rig.py` runs all the calls against a pretend engine at 100 times the speed |
+| `emynum/bench/report.py` | The summary of one run |
+| `deploy/sweep.sh` | All milestone 2 runs, in mixed order |
+| `emynum/bench/compare.py` | Compares a sweep, draws the charts, applies the go/no-go rule |
+| `emynum/bench/first_token.py` | What it costs to bring one caller back, at one or more conversation sizes |
+| `tests/` | `test_engine.py` checks the client, `test_rig.py` runs all the calls against a pretend engine at 100 times the speed, `test_compare.py` checks the causes and the rule |
 | `experiments/` | Raw numbers of every run |

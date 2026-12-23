@@ -1,6 +1,6 @@
 # emyNum build design
 
-**Status:** approved 23 December 2026. Milestones 0 and 1 are done; milestone 2 is next. What we found and why things changed is in `DESIGN_LOGS.md`, how the pieces connect is in `FLOW.md`, and the background is explained in `STUDY.md`.
+**Status:** approved 23 December 2026. Milestones 0 and 1 are done. Milestone 2 is built but not yet measured. What we found and why things changed is in `DESIGN_LOGS.md`, how the pieces connect is in `FLOW.md`, and the background is explained in `STUDY.md`.
 
 The README says *what we want to find out*. This document says *what we build to find it out*, in what order, and how we know each step is done.
 
@@ -277,7 +277,7 @@ Measurement comes before the live voice agent, because the baseline decides whet
 |---|---|---|
 | **0** ✓ | **Engine up.** llama-server on the GPU in WSL2, pinned commit, metrics on. Confirm the three unknowns in §3. | One script starts it and prints TTFT for a cached and an uncached 4K prompt |
 | **1** ✓ | **Rig.** Simulator, harness, trace writer, prefix audit. No gateway yet: requests go straight to the engine. | 20 scripted calls run and every turn has a trace line. The scripts include interruptions, slow tools and a mid-call language switch. The audit flags a deliberately changed prompt |
-| **2** | **Baseline and cost curves.** Hold vs RAM restore vs recompute, across context size and pause length, at 0.5× to 4× pressure, stock engine only, in the setups listed in §3. | Charts exist (p50 and p90 per stage, in Grafana and in the report), and we can state how often the default makes a caller wait. **Go/no-go:** if it almost never does, the project becomes the measurement study plus the audit, and we say so |
+| **2** | **Baseline and cost curves.** Hold vs RAM restore vs recompute, across context size and pause length, at 0.5× to 4× pressure, stock engine only, in the setups listed in §3. | Charts exist (p50 and p90 per stage, in Grafana and in the report), and we can state how often the default makes a caller wait. **Go/no-go:** if it almost never does, the project becomes the measurement study plus the audit, and we say so. The exact rule is in §7.2 |
 | **3** | **Gateway.** Proxy, session table, budget, policies A and B, oracle. | All six policies run on the same recorded workload, three repeats each |
 | **4** | **Live call.** Streaming voice loop (Silero VAD, faster-whisper, a small local TTS, all on CPU) through the same gateway, with interruption and spoken filler during slow tools (§11). | One spoken conversation, fully traced, while simulated calls create pressure. Audio stops within 200 ms of detecting the caller (target), and a 3-second tool call leaves no silence |
 | **5** | **Write-up.** The must-have. Method, charts, what was confirmed and what was rejected, with raw logs. | Someone else can rerun the main chart from the repo |
@@ -321,6 +321,16 @@ Milestones 0 to 2 need no audio at all.
 
 **How we work.** Claude writes each milestone; the owner reviews it. Every milestone ends with a short walkthrough of what was built and why, the commands to rerun it, and a handful of questions the owner should be able to answer about it without looking, since this is work they will defend in interviews.
 
+### 7.2 The go/no-go rule for milestone 2
+
+Written on 23 December 2026, before any milestone 2 run, so the results can't influence it. It is in code at the top of `bench/compare.py`.
+
+**Build the gateway if**, at about 1× or 2× pressure, the *best* stock setup (not the default) still has both:
+1. at least **10% of returning turns slower than 600 ms** (a hang-up counts as slow), and
+2. at least **half of those slow because of the cache**: tokens read again, or a copy while nobody else was being served.
+
+Otherwise it's a no-go. The second part matters because a gateway can't help a GPU that is simply busy with other callers. The 10% and the half are our judgement, not from research.
+
 ## 8. Code
 
 ```
@@ -341,7 +351,8 @@ emynum/
     loop.py       microphone, speech-to-text, text-to-speech, interruption (milestone 4)
   bench/
     run.py        runs one workload with one policy and saves the traces
-    report.py     turns traces into the tables and charts
+    report.py     summarises one run
+    compare.py    compares a whole sweep, draws the charts, applies the rule in §7.2
 deploy/           docker-compose.yml, prometheus.yml, grafana/
 experiments/      one folder per run: config, engine commit, raw traces, charts
 tests/
