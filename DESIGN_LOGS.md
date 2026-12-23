@@ -6,6 +6,20 @@ Each entry: what happened, the evidence, and what we do about it. Old entries ar
 
 ---
 
+## 2026-12-23: Runs now watch the laptop from start to finish
+
+**Why:** the busy check only looked before a run. Other jobs on this laptop start and stop all day, so one could spoil a run halfway and nobody would know.
+
+**Now:** `deploy/laptop.ps1` reads free memory and the CPU used by programs *outside* WSL, so the engine's own work isn't counted. `experiment.sh` reads it every 15 seconds into `laptop.txt`. If other programs were busy in more than a fifth of the samples, the run is marked unfair, and `sweep.sh` sets it aside as `.disturbed-…` and repeats it.
+
+**Tested** in WSL with a pretend engine: a good run, a disturbed one and a failed reading each end as they should. The real engine has not run under the new script yet.
+
+**Bugs the test caught before any real run:** a failed CPU reading showed up as "0% busy", and a cleanup step made good runs look failed, which would have stopped the sweep after its first run.
+
+**Still blind to:** a program that uses the GPU but hardly any CPU. `gpu.csv` and `laptop.txt` would show its memory, but nothing flags it.
+
+---
+
 ## 2026-12-23: Milestone 2 built, not yet measured
 
 **Built:** `deploy/sweep.sh` (every run in one command, can be stopped and continued), `bench/compare.py` (tables, charts, the go/no-go rule), several conversation sizes in `bench/first_token.py`, and stricter checks in `deploy/experiment.sh`. 21 unit tests.

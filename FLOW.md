@@ -151,6 +151,7 @@ sweep.sh
         16 runs in mixed order = 4 setups × 2, 4, 8 or 16 calls at once
            └─► laptop busy?  try again every 2 minutes, give up after an hour
                  └─► experiment.sh ─► experiments/<sweep>/<setup>_live4_seed7/
+                       └─► did other programs get busy during it?  set it aside and repeat
 ```
 
 The four setups are the engine's own switches:
@@ -204,6 +205,7 @@ A step-by-step example with four callers is in `DESIGN.md` §1.2.
 | `emynum/harness/session.py` | One call's state, signals and trace lines |
 | `emynum/bench/run.py` | Plays a whole workload and saves it |
 | `emynum/bench/report.py` | The summary of one run |
+| `deploy/laptop.ps1` | Reads how busy the laptop is, not counting WSL |
 | `deploy/sweep.sh` | All milestone 2 runs, in mixed order |
 | `emynum/bench/compare.py` | Compares a sweep, draws the charts, applies the go/no-go rule |
 | `emynum/bench/first_token.py` | What it costs to bring one caller back, at one or more conversation sizes |

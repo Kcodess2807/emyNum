@@ -6,7 +6,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); sweep=${1:?give the sweep a name}
 root="$here/../experiments"
 
-fair() {  # name, then what to run. Waits up to an hour for the laptop to calm down.
+fair() {  # name, then what to run. Waits for the laptop to calm down, and repeats a run that was disturbed.
   local name=$1 tries=0 code; shift
   [ -f "$root/$name/conditions.txt" ] && { echo "done already: $name"; return; }
   [ -n "${PLAN:-}" ] && { echo "$name: $*"; return; }
@@ -15,7 +15,8 @@ fair() {  # name, then what to run. Waits up to an hour for the laptop to calm d
   while :; do
     code=0; "$@" || code=$?
     [ $code -eq 0 ] && return
-    [ $code -eq 3 ] && [ $((tries++)) -lt 30 ] || { echo "stopped at $name" >&2; exit $code; }
+    [ $code -eq 4 ] && mv "$root/$name" "$root/$name.disturbed-$(date +%s)"
+    [ $code -eq 3 ] || [ $code -eq 4 ] && [ $((tries++)) -lt "${TRIES:-30}" ] || { echo "stopped at $name" >&2; exit $code; }
     sleep 120
   done
 }
